@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@font-face {
+    font-family: 'Geist';
+    src: url('../fonts/geist-sans.woff2') format('woff2');
+    font-weight: 400 800;
+    font-display: swap;
+}
+
+/* docs/BRAND.md */
+@theme {
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --color-brand: #0a4dff;
+    --color-ink: #0b1533;
+    --color-muted: #5a6684;
+    --color-surface: #f4f7ff;
+    --color-mint: #8df5b5;
+    --color-saving: #0b7a43;
+    --color-danger: #b42318;
+}

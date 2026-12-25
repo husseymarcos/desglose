@@ -25,9 +25,13 @@ Laravel for Go (`go.laravel.com`), SQLite, Inertia con React, TypeScript y Tailw
 
 Bulto (`husseymarcos/bulto`) y Liquida (`husseymarcos/liquida`) usan el mismo stack. Buscá ahí un patrón antes de inventar uno. El spec dice qué mirar en cada uno.
 
+Antes de tocar un área, leé su skill en `.agents/skills/`. Los textos del framework se traducen en `lang/es.json`; después de actualizarlo, `go run . lang:publish es` agrega los nuevos.
+
 ## Verificar
 
-`go test ./...`, `go vet ./...`, `gofmt -l .`, `npm run types:check`, `npm run check`, `npm run build`. Existen desde que se cierre el issue de scaffold.
+`go test ./...`, `go vet ./...`, `gofmt -l .`, `npm run types:check`, `npm run check`, `npm run build`. CI corre lo mismo en cada PR.
+
+`npm run dev` levanta la app; los pasos previos están en el [README](README.md). Los tests usan SQLite en memoria (`.env.testing`).
 
 ## Convenciones
 
