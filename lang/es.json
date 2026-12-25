@@ -161,5 +161,8 @@
     "We received a request to reset the password for your :app account. Use the button below to choose a new password.": "Nos pidieron cambiar la contraseña de tu cuenta de :app. Tocá el botón para elegir una nueva.",
     "email": "correo",
     "name": "nombre",
-    "password": "contraseña"
+    "password": "contraseña",
+    "role": "rol",
+    "validity days": "validez",
+    "workspace": "nombre de tu red"
 }

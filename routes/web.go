@@ -10,10 +10,14 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/invitations"
+	"app/handlers/members"
 	"app/handlers/passwordlinks"
 	"app/handlers/passwords"
+	"app/handlers/profile"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
+	"app/handlers/settings"
 	"app/handlers/welcome"
 )
 
@@ -35,9 +39,30 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 
 	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Get("/dashboard", dashboard.Show).Name("dashboard")
+		route.Get("/dashboard", dashboard.Index).Name("dashboard")
 		route.Post("/logout", sessions.Destroy).Name("logout")
+		route.Get("/invitations/{token}/login", invitations.Login).Name("invitations.login")
+
+		route.Prefix("/w/{workspace}").Group(func(route *routing.Router) {
+			route.Get("/", dashboard.Show).Name("workspaces.show")
+			route.Get("/profile", profile.Edit).Name("workspaces.profile")
+			route.Post("/profile", profile.Update)
+
+			// Admins only.
+			route.Get("/settings", settings.Edit).Name("workspaces.settings")
+			route.Post("/settings", settings.Update)
+			route.Delete("/settings/logo", settings.DestroyLogo)
+			route.Get("/members", members.Index).Name("workspaces.members")
+			route.Patch("/members/{member}", members.Update)
+			route.Post("/invitations", invitations.Store).
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("invitations"))
+			route.Delete("/invitations/{invitation}", invitations.Destroy)
+		})
 	})
+
+	route.Get("/invitations/{token}", invitations.Show).Name("invitations.show")
+	route.Post("/invitations/{token}", invitations.Accept).
+		Middleware(middleware.ThrottlePerMinute(10).WithBucket("invitation-accepts"))
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)

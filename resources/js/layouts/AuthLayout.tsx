@@ -2,10 +2,11 @@ import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import Brand from '../components/Brand';
+import { Status } from '../components/ui';
 
 interface Props {
     title: string;
-    footer: ReactNode;
+    footer?: ReactNode;
     children: ReactNode;
 }
 
@@ -21,13 +22,11 @@ export default function AuthLayout({ title, footer, children }: Props) {
                 </header>
                 <main className="py-12">
                     <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-                    {status && (
-                        <p role="status" className="mt-6 rounded-lg border border-muted/30 bg-white px-4 py-3 text-sm">
-                            {status}
-                        </p>
-                    )}
-                    <div className="mt-8">{children}</div>
-                    <p className="mt-8 text-sm text-muted">{footer}</p>
+                    <div className="mt-8 space-y-6">
+                        <Status>{status}</Status>
+                        {children}
+                    </div>
+                    {footer && <p className="mt-8 text-sm text-muted">{footer}</p>}
                 </main>
             </div>
         </>

@@ -1,0 +1,14 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Sumate a {{.Workspace}}</h1>
+<p>{{.Inviter}} te invitó a armar propuestas con {{.Workspace}} en Desglose.</p>
+{{template "mail::button" (dict "Label" "Aceptar invitación" "URL" (route "invitations.show" "token" .Token))}}
+<p>El link vence en {{.Days}} días y sirve una sola vez. Si no esperabas esta invitación, ignorá este correo.</p>
+{{end}}
+
+{{define "subcopy"}}
+{{template "mail::subcopy" (render "link" .)}}
+{{end}}
+
+{{define "link"}}Si el botón no anda, pegá esta dirección en tu navegador: {{route "invitations.show" "token" .Token}}{{end}}
