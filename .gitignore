@@ -5,8 +5,14 @@
 !.env.testing
 !.env.deploy.example
 node_modules/
-/storage/
+/app
+/.vite/
+/bootstrap/ssr/
 /public/build/
+/public/hot
+/storage/framework/air/
+/storage/framework/air-queue/
+/storage/*.sqlite*
 # Conceptos de logo descartados: quedan solo en la máquina local
 /brand/variants/
 # Liquidaciones reales de comercios
