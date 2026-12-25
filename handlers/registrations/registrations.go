@@ -1,9 +1,11 @@
 package registrations
 
 import (
+	"context"
 	"strings"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -11,6 +13,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/members"
 	"app/models"
 )
 
@@ -18,6 +21,8 @@ type SignUp struct {
 	Name     string `json:"name"`
 	Email    string `json:"email" transform:"lowercase"`
 	Password string `json:"password"`
+	// Workspace is the name of the network that the new account will run.
+	Workspace string `json:"workspace"`
 }
 
 func (f *SignUp) Rules() validation.Rules {
@@ -29,6 +34,7 @@ func (f *SignUp) Rules() validation.Rules {
 			rule.Max(255),
 			model.Unique[models.User]().Message("Ya hay una cuenta con ese correo."),
 		),
+		rule.Field(&f.Workspace, rule.Required, rule.Max(80)),
 		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
 	)
 }
@@ -49,7 +55,13 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	user := models.User{Name: strings.TrimSpace(form.Name), Email: form.Email, Password: hashed}
-	if err := model.Create(r, &user); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := model.Create(ctx, &user); err != nil {
+			return err
+		}
+		return members.Found(ctx, user, strings.TrimSpace(form.Workspace))
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 	if err := auth.Login(r, &user, false); err != nil {

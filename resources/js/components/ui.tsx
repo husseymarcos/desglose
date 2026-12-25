@@ -12,10 +12,24 @@ export const textLink = 'font-medium text-brand underline underline-offset-4';
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
     name: string;
     label: string;
+    hint?: string;
     error?: string;
 }
 
-export function Field({ name, label, error, ...input }: FieldProps) {
+export function Status({ children }: { children?: string | null }) {
+    if (!children) {
+        return null;
+    }
+    return (
+        <p role="status" className="rounded-lg border border-muted/30 bg-white px-4 py-3 text-sm">
+            {children}
+        </p>
+    );
+}
+
+export function Field({ name, label, hint, error, ...input }: FieldProps) {
+    const describedBy = [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ');
+
     return (
         <div>
             <label htmlFor={name} className="mb-1.5 block text-sm font-medium">
@@ -25,10 +39,15 @@ export function Field({ name, label, error, ...input }: FieldProps) {
                 id={name}
                 name={name}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${name}-error` : undefined}
-                className="block min-h-11 w-full rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand read-only:bg-surface focus-visible:outline-2 aria-invalid:border-danger"
+                aria-describedby={describedBy || undefined}
+                className="block min-h-11 w-full rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand [&[readonly]]:bg-surface focus-visible:outline-2 aria-invalid:border-danger [&[type=color]]:p-1 [&[type=file]]:py-2.5 [&[type=file]]:text-sm"
                 {...input}
             />
+            {hint && (
+                <p id={`${name}-hint`} className="mt-1.5 text-sm text-muted">
+                    {hint}
+                </p>
+            )}
             {error && (
                 <p id={`${name}-error`} className="mt-1.5 text-sm text-danger">
                     {error}

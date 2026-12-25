@@ -25,6 +25,13 @@ export default function Register() {
                 {({ errors, processing }) => (
                     <>
                         <Field name="name" label="Nombre" autoComplete="name" error={errors.name} />
+                        <Field
+                            name="workspace"
+                            label="Nombre de tu red"
+                            hint="Es la marca que van a ver los comercios. La podés cambiar después."
+                            autoComplete="organization"
+                            error={errors.workspace}
+                        />
                         <Field name="email" label="Correo" type="email" autoComplete="username" error={errors.email} />
                         <Field
                             name="password"

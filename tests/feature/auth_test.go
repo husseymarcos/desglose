@@ -22,6 +22,7 @@ func signUpForm() url.Values {
 		"email":                 {"Carla@Example.com"},
 		"password":              {"secreto123"},
 		"password_confirmation": {"secreto123"},
+		"workspace":             {" Red Sur "},
 	}
 }
 
@@ -53,7 +54,7 @@ func TestVisitorsCanRegisterLogOutAndLogIn(t *testing.T) {
 		t.Errorf("name = %q, password hashed = %t", user.Name, user.Password != "secreto123")
 	}
 	registered.AssertRedirect("/dashboard").AssertAuthenticatedAs(&user)
-	client.Get("/dashboard").AssertOK().AssertInertia("Dashboard")
+	client.Get("/dashboard").AssertRedirect("/w/1")
 
 	client.Post("/logout", nil).AssertRedirect("/").AssertGuest()
 	client.Get("/dashboard").AssertRedirect("/login")
@@ -69,7 +70,8 @@ func TestRegistrationErrorsAreInSpanish(t *testing.T) {
 	client.Post("/register", url.Values{}).
 		AssertInvalidMessage("name", "El campo nombre es obligatorio.").
 		AssertInvalidMessage("email", "El campo correo es obligatorio.").
-		AssertInvalidMessage("password", "El campo contraseña es obligatorio.")
+		AssertInvalidMessage("password", "El campo contraseña es obligatorio.").
+		AssertInvalidMessage("workspace", "El campo nombre de tu red es obligatorio.")
 
 	form := signUpForm()
 	form.Set("email", taken.Email)
