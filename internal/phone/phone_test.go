@@ -65,6 +65,23 @@ func TestDisplay(t *testing.T) {
 	}
 }
 
+func TestWhatsAppURLs(t *testing.T) {
+	got, err := WhatsAppURL("011 5555-0142", "Hola, Ana: $ 5.000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "https://wa.me/5491155550142?text=Hola%2C%20Ana%3A%20%24%205.000"
+	if got != want {
+		t.Errorf("WhatsAppURL = %q, want %q", got, want)
+	}
+	if got := ShareURL("Hola Ana"); got != "https://wa.me/?text=Hola%20Ana" {
+		t.Errorf("ShareURL = %q", got)
+	}
+	if got := (Phone{}).WhatsAppURL("hola"); got != "" {
+		t.Errorf("zero phone URL = %q, want empty", got)
+	}
+}
+
 func TestBlankMeansNoNumber(t *testing.T) {
 	blank := "  "
 	for _, raw := range []*string{nil, &blank} {

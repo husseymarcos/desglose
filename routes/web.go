@@ -15,6 +15,8 @@ import (
 	"app/handlers/passwordlinks"
 	"app/handlers/passwords"
 	"app/handlers/profile"
+	"app/handlers/proposals"
+	"app/handlers/publicproposal"
 	"app/handlers/registrations"
 	"app/handlers/sessions"
 	"app/handlers/settings"
@@ -48,6 +50,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/profile", profile.Edit).Name("workspaces.profile")
 			route.Post("/profile", profile.Update)
 
+			route.Get("/proposals/new", proposals.Create).Name("workspaces.proposals.create")
+			route.Post("/proposals", proposals.Store).Name("workspaces.proposals.store").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("proposal-create"))
+			route.Get("/proposals/{proposal}", proposals.Show).Name("workspaces.proposals.show")
+			route.Post("/proposals/{proposal}/share", proposals.Share).Name("workspaces.proposals.share").
+				Middleware(middleware.ThrottlePerMinute(10).WithBucket("proposal-share"))
+			route.Post("/proposals/{proposal}/duplicate", proposals.Duplicate).Name("workspaces.proposals.duplicate").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("proposal-duplicate"))
+			route.Post("/proposals/{proposal}/revoke", proposals.Revoke).Name("workspaces.proposals.revoke").
+				Middleware(middleware.ThrottlePerMinute(10).WithBucket("proposal-revoke"))
+
 			// Admins only.
 			route.Get("/settings", settings.Edit).Name("workspaces.settings")
 			route.Post("/settings", settings.Update)
@@ -59,6 +72,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Delete("/invitations/{invitation}", invitations.Destroy)
 		})
 	})
+
+	route.Get("/p/{token}", publicproposal.Show).Name("public.proposals.show")
 
 	route.Get("/invitations/{token}", invitations.Show).Name("invitations.show")
 	route.Post("/invitations/{token}", invitations.Accept).
