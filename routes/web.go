@@ -54,6 +54,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/proposals", proposals.Store).Name("workspaces.proposals.store").
 				Middleware(middleware.ThrottlePerMinute(20).WithBucket("proposal-create"))
 			route.Get("/proposals/{proposal}", proposals.Show).Name("workspaces.proposals.show")
+			route.Get("/proposals/{proposal}/pdf", proposals.PDF).Name("workspaces.proposals.pdf")
 			route.Post("/proposals/{proposal}/share", proposals.Share).Name("workspaces.proposals.share").
 				Middleware(middleware.ThrottlePerMinute(10).WithBucket("proposal-share"))
 			route.Post("/proposals/{proposal}/duplicate", proposals.Duplicate).Name("workspaces.proposals.duplicate").
@@ -74,6 +75,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 
 	route.Get("/p/{token}", publicproposal.Show).Name("public.proposals.show")
+	route.Get("/p/{token}/pdf", publicproposal.PDF).Name("public.proposals.pdf")
 
 	route.Get("/invitations/{token}", invitations.Show).Name("invitations.show")
 	route.Post("/invitations/{token}", invitations.Accept).

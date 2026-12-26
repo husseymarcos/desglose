@@ -79,6 +79,16 @@ func Remove(ctx context.Context, w models.Workspace) error {
 	return model.Update(ctx, &w, db.Values{"logo_path": nil})
 }
 
+// Bytes reads a stored logo back, or nil when the snapshot has
+// none. Callers that only decorate (the PDF) may ignore an error and
+// draw the initial tile instead.
+func Bytes(ctx context.Context, path *string) ([]byte, error) {
+	if path == nil || *path == "" {
+		return nil, nil
+	}
+	return storage.Use("public").Get(ctx, *path)
+}
+
 // URL returns where the workspace's logo is served, or nil without one.
 func URL(ctx context.Context, w models.Workspace) (*string, error) {
 	if w.LogoPath == nil {

@@ -153,6 +153,12 @@ export default function PublicProposal(props: Props) {
                             ? 'El mensaje le pide una propuesta nueva a quien te la mandó.'
                             : 'Se abre WhatsApp con tu mensaje ya escrito.'}
                     </p>
+                    <p>
+                        <a href={`/p/${props.token}/pdf`} className={`${secondaryButton} w-full sm:w-auto`}>
+                            Bajar el PDF
+                        </a>
+                    </p>
+                    <p className="text-sm text-muted">El PDF lleva los mismos números que esta página.</p>
                 </section>
             </main>
 

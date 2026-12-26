@@ -5,9 +5,11 @@
 package proposals
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 
@@ -23,7 +25,9 @@ import (
 	"app/access"
 	"app/internal/money"
 	"app/internal/percent"
+	"app/internal/proposalpdf"
 	"app/internal/rates"
+	"app/logos"
 	"app/models"
 	propsvc "app/proposals"
 )
@@ -320,6 +324,36 @@ func Show(r *web.Request) *web.Response {
 		"view":        view,
 		"error_label": errorLabel,
 	})
+}
+
+// PDF downloads the one-page PDF of a shared proposal, inside the
+// same visibility as Show. Drafts have no snapshot yet and revoked
+// links are down: both answer 404.
+func PDF(r *web.Request) *web.Response {
+	a, err := access.Resolve(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	proposal, err := load(a, r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !proposal.IsShared() || proposal.Revoked() || proposal.Token == nil {
+		return web.Abort(http.StatusNotFound)
+	}
+	snap, err := proposal.SnapshotFrom()
+	if err != nil {
+		return web.Fail(err)
+	}
+	logoPNG, _ := logos.Bytes(r, snap.LogoPath)
+	pdf := propsvc.BuildPDF(snap, propsvc.PDFMeta{
+		SharedAt:  proposal.SharedAt,
+		ExpiresAt: proposal.ExpiresAt,
+		Expired:   proposal.ExpiredAt(date.Now(r)),
+		PublicURL: publicURL(r, *proposal.Token),
+		LogoPNG:   logoPNG,
+	})
+	return web.Attachment(proposalpdf.FileName(snap.MerchantName), bytes.NewReader(pdf))
 }
 
 // Share freezes the draft and sends the gestor to WhatsApp with the

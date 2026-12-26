@@ -63,8 +63,8 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                     {proposal.expires_at_label && (
                         <p className="text-sm text-muted">Vence el {proposal.expires_at_label}.</p>
                     )}
-                    {proposal.share_url && (
-                        <p>
+                    <p className="flex flex-wrap gap-3">
+                        {proposal.share_url && (
                             <a
                                 href={proposal.share_url}
                                 target="_blank"
@@ -73,8 +73,11 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                             >
                                 Abrir WhatsApp
                             </a>
-                        </p>
-                    )}
+                        )}
+                        <a href={`${base}/pdf`} className={secondaryButton}>
+                            Bajar el PDF
+                        </a>
+                    </p>
                     <p className="text-sm text-muted">
                         Lo que ve el comercio no cambia aunque cambies el plan, el logo o la TNA. Para corregirla,
                         duplicá.
