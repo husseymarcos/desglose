@@ -3,15 +3,16 @@ import { Link, usePage } from '@inertiajs/react';
 import ProposalTable from '../components/ProposalTable';
 import { primaryButton, secondaryButton, textLink } from '../components/ui';
 import WorkspaceLayout from '../layouts/WorkspaceLayout';
-import type { ProposalSummary, ProposalView, Workspace } from '../types';
+import type { ProposalActivityItem, ProposalSummary, ProposalView, Workspace } from '../types';
 
 interface Props {
     proposal: ProposalSummary;
     view: ProposalView | null;
     error_label: string;
+    activity: ProposalActivityItem[];
 }
 
-export default function ProposalDetail({ proposal, view, error_label: errorLabel }: Props) {
+export default function ProposalDetail({ proposal, view, error_label: errorLabel, activity }: Props) {
     const { workspace, errors } = usePage<{ workspace: Workspace; errors?: { proposal?: string } }>().props;
     const base = `/w/${workspace.id}/proposals/${proposal.id}`;
 
@@ -82,6 +83,29 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                         Lo que ve el comercio no cambia aunque cambies el plan, el logo o la TNA. Para corregirla,
                         duplicá.
                     </p>
+                </section>
+            )}
+
+            {proposal.status === 'shared' && (
+                <section aria-label="Actividad" className="space-y-2">
+                    <h2 className="font-medium">Actividad</h2>
+                    {proposal.opens_count > 0 ? (
+                        <p className="text-sm text-muted">
+                            Se abrió {proposal.opens_count} {proposal.opens_count === 1 ? 'vez' : 'veces'}.
+                        </p>
+                    ) : (
+                        <p className="text-sm text-muted">Todavía no se abrió.</p>
+                    )}
+                    {activity.length > 0 && (
+                        <ol className="space-y-1 text-sm">
+                            {activity.map((item, index) => (
+                                <li key={index}>
+                                    <span className="font-medium">{item.label}</span>{' '}
+                                    <span className="text-muted">· {item.when_label}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    )}
                 </section>
             )}
 

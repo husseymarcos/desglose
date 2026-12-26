@@ -23,6 +23,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
+	"app/activity"
 	"app/internal/money"
 	"app/internal/percent"
 	"app/internal/proposalpdf"
@@ -254,6 +255,39 @@ type summary struct {
 	ShareURL       *string `json:"share_url"`
 	CanShare       bool    `json:"can_share"`
 	CanRevoke      bool    `json:"can_revoke"`
+	OpensCount     int64   `json:"opens_count"`
+}
+
+type timelineItem struct {
+	Label     string `json:"label"`
+	WhenLabel string `json:"when_label"`
+}
+
+// timeline loads the proposal's activity newest first. The load() in
+// Show already scoped the proposal to the caller, and this query is
+// scoped to the workspace again, so counts never leak across agents.
+func timeline(r *web.Request, a access.Access, proposal models.Proposal) ([]timelineItem, int64, error) {
+	if !proposal.IsShared() {
+		return []timelineItem{}, 0, nil
+	}
+	events, err := access.Scoped[models.ProposalEvent](a).
+		WhereEq("proposal_id", proposal.ID).
+		OrderByDesc("occurred_at").OrderByDesc("id").Get(r)
+	if err != nil {
+		return nil, 0, err
+	}
+	items := make([]timelineItem, 0, len(events))
+	var opens int64
+	for _, event := range events {
+		if event.Type == models.EventOpened {
+			opens++
+		}
+		items = append(items, timelineItem{
+			Label:     activity.TypeLabel(event.Type),
+			WhenLabel: propsvc.FormatDateTimeES(event.OccurredAt),
+		})
+	}
+	return items, opens, nil
 }
 
 // Show is the gestor's view of one proposal: the frozen picture when
@@ -319,10 +353,17 @@ func Show(r *web.Request) *web.Response {
 		}
 	}
 
+	timelineItems, opens, err := timeline(r, a, proposal)
+	if err != nil {
+		return web.Fail(err)
+	}
+	out.OpensCount = opens
+
 	return a.Render(r, "ProposalDetail", inertia.Props{
 		"proposal":    out,
 		"view":        view,
 		"error_label": errorLabel,
+		"activity":    timelineItems,
 	})
 }
 

@@ -19,6 +19,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/activity"
 	"app/internal/brandcolor"
 	"app/internal/money"
 	"app/internal/proposalpdf"
@@ -26,6 +27,9 @@ import (
 	"app/models"
 	"app/proposals"
 )
+
+const activityNotice = "Avisamos a quien te mandó la propuesta cuando se abre acá, cuando usás el simulador, " +
+	"cuando bajás el PDF y cuando tocás WhatsApp. No guardamos tu IP."
 
 // Show renders the shared proposal behind the route token. Unknown
 // and revoked tokens answer the same 404. An expired proposal still
@@ -62,7 +66,7 @@ func Show(r *web.Request) *web.Response {
 	}
 
 	mergeHead(r, snap, logoURL)
-	return inertia.Render("PublicProposal", inertia.Props{
+	resp := inertia.Render("PublicProposal", inertia.Props{
 		"proposal":         view,
 		"workspace_name":   snap.WorkspaceName,
 		"logo_url":         logoURL,
@@ -73,9 +77,11 @@ func Show(r *web.Request) *web.Response {
 		"expires_at_label": dateLabel(pub.Proposal.ExpiresAt),
 		"waiting_on":       waiting,
 		"disclaimer":       proposals.Disclaimer,
+		"activity_notice":  activityNotice,
 		"advance_url":      advance,
 		"advance_label":    "Avanzar por WhatsApp",
 	})
+	return activity.EnsureVisitCookie(r, resp)
 }
 
 // mergeHead writes the tags WhatsApp previews read from the server
