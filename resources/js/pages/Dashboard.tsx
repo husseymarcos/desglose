@@ -38,6 +38,7 @@ export default function Dashboard({ has_whatsapp: hasWhatsapp, proposals }: Prop
                                 </span>
                                 <span className="mt-0.5 block text-sm text-muted">
                                     {proposal.status_label} · Actualizada el {proposal.updated_label}
+                                    {proposal.activity_label ? ` · ${proposal.activity_label}` : ''}
                                 </span>
                             </Link>
                         </li>

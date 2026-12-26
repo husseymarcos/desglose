@@ -64,6 +64,7 @@ export interface ProposalSummary {
     share_url: string | null;
     can_share: boolean;
     can_revoke: boolean;
+    opens_count: number;
 }
 
 export interface ProposalListRow {
@@ -72,6 +73,13 @@ export interface ProposalListRow {
     status_label: string;
     monthly_label: string;
     updated_label: string;
+    opens_count: number;
+    activity_label: string;
+}
+
+export interface ProposalActivityItem {
+    label: string;
+    when_label: string;
 }
 
 export interface PlanOption {

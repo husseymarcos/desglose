@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 import ProposalTable from '../components/ProposalTable';
 import { primaryButton, secondaryButton } from '../components/ui';
@@ -15,6 +16,7 @@ interface Props {
     expires_at_label: string;
     waiting_on: boolean;
     disclaimer: string;
+    activity_notice: string;
     advance_url: string | null;
     advance_label: string;
 }
@@ -25,8 +27,24 @@ const heroClass: Record<ProposalView['headline_kind'], string> = {
     extra: 'bg-white text-danger border border-danger/40',
 };
 
+// track sends one activity beacon. The server counts an open once
+// per visit in 30 minutes, so firing generously is safe; failures
+// are ignored because recording must never break the page.
+function track(token: string, type: string) {
+    fetch(`/p/${token}/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type }),
+        keepalive: true,
+    }).catch(() => undefined);
+}
+
 export default function PublicProposal(props: Props) {
     const view = props.proposal;
+
+    useEffect(() => {
+        track(props.token, 'opened');
+    }, [props.token]);
 
     return (
         <div className="mx-auto w-full max-w-3xl px-5 py-8">
@@ -138,6 +156,7 @@ export default function PublicProposal(props: Props) {
                     {props.advance_url ? (
                         <a
                             href={props.advance_url}
+                            onClick={() => track(props.token, 'whatsapp')}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`${primaryButton} w-full sm:w-auto`}
@@ -153,6 +172,7 @@ export default function PublicProposal(props: Props) {
                             ? 'El mensaje le pide una propuesta nueva a quien te la mandó.'
                             : 'Se abre WhatsApp con tu mensaje ya escrito.'}
                     </p>
+                    <p className="text-sm text-muted">{props.activity_notice}</p>
                 </section>
             </main>
 
