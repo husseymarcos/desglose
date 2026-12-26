@@ -5,6 +5,7 @@ package phone
 import (
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"strings"
 )
@@ -128,6 +129,40 @@ func Normalize(raw *string) (*string, error) {
 	}
 	digits := parsed.Digits()
 	return &digits, nil
+}
+
+// WhatsAppURL builds a wa.me link to this number with a pre-written
+// message. The zero Phone has no link.
+func (p Phone) WhatsAppURL(text string) string {
+	if p.digits == "" {
+		return ""
+	}
+	u := "https://wa.me/" + p.digits
+	if text != "" {
+		u += "?text=" + strings.ReplaceAll(url.QueryEscape(text), "+", "%20")
+	}
+	return u
+}
+
+// WhatsAppURL parses raw (any format Parse accepts, including the
+// canonical digits stored in the database) and builds its wa.me link.
+func WhatsAppURL(raw, text string) (string, error) {
+	p, err := Parse(raw)
+	if err != nil {
+		return "", err
+	}
+	return p.WhatsAppURL(text), nil
+}
+
+// ShareURL builds a wa.me link without a number: WhatsApp opens its
+// share picker with the message written, for sending to whoever the
+// sender chooses. Used when a gestor shares a proposal link to a
+// merchant whose number Desglose does not know.
+func ShareURL(text string) string {
+	if text == "" {
+		return "https://wa.me/"
+	}
+	return "https://wa.me/?text=" + strings.ReplaceAll(url.QueryEscape(text), "+", "%20")
 }
 
 // DisplayStored formats a number saved by Normalize, "" for none.
