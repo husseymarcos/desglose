@@ -6,11 +6,14 @@
 package publicproposal
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
+	"go.laravel.com/config"
 	"go.laravel.com/date"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
@@ -19,12 +22,11 @@ import (
 	"app/activity"
 	"app/internal/brandcolor"
 	"app/internal/money"
+	"app/internal/proposalpdf"
 	"app/logos"
 	"app/models"
 	"app/proposals"
 )
-
-const disclaimer = "No incluye retenciones ni percepciones."
 
 const activityNotice = "Avisamos a quien te mandó la propuesta cuando se abre acá, cuando usás el simulador, " +
 	"cuando bajás el PDF y cuando tocás WhatsApp. No guardamos tu IP."
@@ -74,7 +76,7 @@ func Show(r *web.Request) *web.Response {
 		"expired":          pub.Expired,
 		"expires_at_label": dateLabel(pub.Proposal.ExpiresAt),
 		"waiting_on":       waiting,
-		"disclaimer":       disclaimer,
+		"disclaimer":       proposals.Disclaimer,
 		"activity_notice":  activityNotice,
 		"advance_url":      advance,
 		"advance_label":    "Avanzar por WhatsApp",
@@ -105,6 +107,35 @@ func mergeHead(r *web.Request, snap models.Snapshot, logoURL *string) {
 		Robots:        "noindex, nofollow",
 		Images:        []head.Image{{URL: image, Alt: snap.WorkspaceName}},
 	})
+}
+
+// PDF downloads the one-page PDF of the shared proposal. Unknown
+// and revoked tokens answer the same 404 as the page; an expired
+// proposal still downloads, with the expiry notice on it.
+func PDF(r *web.Request) *web.Response {
+	svc := proposals.NewWithClock(func() time.Time { return date.Now(r) })
+	pub, err := svc.ResolvePublic(r, r.PathValue("token"))
+	if errors.Is(err, proposals.ErrNotFound) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+	snap := pub.Snapshot
+	logoPNG, _ := logos.Bytes(r, snap.LogoPath)
+	base := strings.TrimRight(config.From(r).App.URL, "/")
+	if base == "" {
+		base = r.Root()
+	}
+	pdf := proposals.BuildPDF(snap, proposals.PDFMeta{
+		SharedAt:  pub.Proposal.SharedAt,
+		ExpiresAt: pub.Proposal.ExpiresAt,
+		Expired:   pub.Expired,
+		PublicURL: proposals.PublicURLString(base, r.PathValue("token")),
+		LogoPNG:   logoPNG,
+	})
+	return web.Attachment(proposalpdf.FileName(snap.MerchantName), bytes.NewReader(pdf)).
+		WithHeader("X-Robots-Tag", "noindex, nofollow")
 }
 
 func dateLabel(t *time.Time) string {
