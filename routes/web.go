@@ -5,6 +5,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -74,6 +75,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	})
 
 	route.Get("/p/{token}", publicproposal.Show).Name("public.proposals.show")
+	// The beacon keeps the session (so workspace members are not
+	// counted) but skips CSRF and Inertia, like Bulto's buyer beacon.
+	// Recording failures never reach the response: see activity.TryRecord.
+	route.Post("/p/{token}/events", publicproposal.RecordEvent).Name("public.proposals.events").
+		Middleware(middleware.ThrottlePerMinute(120).WithBucket("proposal-activity")).
+		Without(middleware.ValidateCSRFToken{}, inertia.Middleware{})
 
 	route.Get("/invitations/{token}", invitations.Show).Name("invitations.show")
 	route.Post("/invitations/{token}", invitations.Accept).

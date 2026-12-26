@@ -247,6 +247,12 @@ func FormatDateES(t time.Time) string {
 	return fmt.Sprintf("%d de %s de %d", t.Day(), monthsES[t.Month()-1], t.Year())
 }
 
+// FormatDateTimeES writes a date and time in Spanish: "2 de enero de
+// 2027, 14:32".
+func FormatDateTimeES(t time.Time) string {
+	return fmt.Sprintf("%s, %s", FormatDateES(t), t.Format("15:04"))
+}
+
 func settlementLabel(s rates.Settlement) string {
 	unit := "días corridos"
 	one := "1 día corrido"
