@@ -116,6 +116,11 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
             )}
 
             <div className="flex flex-wrap gap-3">
+                {proposal.status === 'draft' && (
+                    <Link href={`${base}/edit`} className={secondaryButton}>
+                        Editar borrador
+                    </Link>
+                )}
                 {proposal.status === 'draft' && proposal.can_share && (
                     <Link href={`${base}/share`} method="post" as="button" className={primaryButton}>
                         Compartir por WhatsApp

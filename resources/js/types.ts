@@ -145,3 +145,56 @@ export interface PresetEdit {
     source: string;
     dated_on: string;
 }
+
+export interface PresetOption {
+    id: number;
+    competitor: string;
+    source: string;
+    dated_on_label: string;
+    terminal_fee: string;
+    stale: boolean;
+    stale_warning: string | null;
+    rates: RateDraft[];
+}
+
+export interface ProposalInitialForm {
+    merchant_name: string;
+    tax_status: string;
+    plan_id: string;
+    note: string;
+    situation: string;
+    statement_month: string;
+    statement_vat: string;
+    preset_id: string;
+    current_source: string;
+    current_terminal_fee: string;
+    volume_total: string;
+    mix_debit: string;
+    mix_credit: string;
+    mix_qr: string;
+    fee_debit: string;
+    fee_credit: string;
+    fee_qr: string;
+    financing_debit: string;
+    financing_credit: string;
+    financing_qr: string;
+    days_debit: string;
+    days_credit: string;
+    days_qr: string;
+    unit_debit: string;
+    unit_credit: string;
+    unit_qr: string;
+    statement_volume_debit: string;
+    statement_volume_credit: string;
+    statement_volume_qr: string;
+    statement_charge_debit: string;
+    statement_charge_credit: string;
+    statement_charge_qr: string;
+}
+
+export interface PreviewResult {
+    ok: boolean;
+    view?: ProposalView;
+    field?: string;
+    error?: string;
+}
