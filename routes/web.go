@@ -15,6 +15,8 @@ import (
 	"app/handlers/members"
 	"app/handlers/passwordlinks"
 	"app/handlers/passwords"
+	"app/handlers/plans"
+	"app/handlers/presets"
 	"app/handlers/profile"
 	"app/handlers/proposals"
 	"app/handlers/publicproposal"
@@ -50,6 +52,34 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/", dashboard.Show).Name("workspaces.show")
 			route.Get("/profile", profile.Edit).Name("workspaces.profile")
 			route.Post("/profile", profile.Update)
+
+			route.Get("/plans", plans.Index).Name("workspaces.plans.index")
+			route.Get("/plans/new", plans.Create).Name("workspaces.plans.create")
+			route.Post("/plans", plans.Store).Name("workspaces.plans.store").
+				Middleware(middleware.ThrottlePerMinute(30).WithBucket("plan-write"))
+			route.Get("/plans/{plan}/edit", plans.Edit).Name("workspaces.plans.edit")
+			route.Post("/plans/{plan}", plans.Update).Name("workspaces.plans.update").
+				Middleware(middleware.ThrottlePerMinute(30).WithBucket("plan-write"))
+			route.Post("/plans/{plan}/duplicate", plans.Duplicate).Name("workspaces.plans.duplicate").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-write"))
+			route.Post("/plans/{plan}/archive", plans.Archive).Name("workspaces.plans.archive").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-write"))
+			route.Post("/plans/{plan}/restore", plans.Restore).Name("workspaces.plans.restore").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("plan-write"))
+
+			route.Get("/presets", presets.Index).Name("workspaces.presets.index")
+			route.Get("/presets/new", presets.Create).Name("workspaces.presets.create")
+			route.Post("/presets", presets.Store).Name("workspaces.presets.store").
+				Middleware(middleware.ThrottlePerMinute(30).WithBucket("preset-write"))
+			route.Get("/presets/{preset}/edit", presets.Edit).Name("workspaces.presets.edit")
+			route.Post("/presets/{preset}", presets.Update).Name("workspaces.presets.update").
+				Middleware(middleware.ThrottlePerMinute(30).WithBucket("preset-write"))
+			route.Post("/presets/{preset}/duplicate", presets.Duplicate).Name("workspaces.presets.duplicate").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("preset-write"))
+			route.Post("/presets/{preset}/archive", presets.Archive).Name("workspaces.presets.archive").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("preset-write"))
+			route.Post("/presets/{preset}/restore", presets.Restore).Name("workspaces.presets.restore").
+				Middleware(middleware.ThrottlePerMinute(20).WithBucket("preset-write"))
 
 			route.Get("/proposals/new", proposals.Create).Name("workspaces.proposals.create")
 			route.Post("/proposals", proposals.Store).Name("workspaces.proposals.store").

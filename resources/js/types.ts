@@ -91,3 +91,57 @@ export interface PlanOption {
 export type Role = 'admin' | 'agent';
 
 export const roleNames: Record<Role, string> = { admin: 'Admin', agent: 'Gestor' };
+
+export interface RateView {
+    method: string;
+    installments: number;
+    settlement_days: number;
+    settlement_unit: string;
+    method_label: string;
+    settlement_label: string;
+    fee_label: string;
+    financing_label: string;
+}
+
+export interface RateDraft {
+    method: string;
+    installments: string;
+    settlement_days: string;
+    settlement_unit: string;
+    fee: string;
+    financing: string;
+}
+
+export interface PlanRow {
+    id: number;
+    name: string;
+    terminal_fee_label: string;
+    active: boolean;
+    rates: RateView[];
+}
+
+export interface PlanEdit {
+    id: number;
+    name: string;
+    terminal_fee: string;
+}
+
+export interface PresetRow {
+    id: number;
+    competitor: string;
+    terminal_fee_label: string;
+    source: string;
+    dated_on_label: string;
+    active: boolean;
+    stale: boolean;
+    stale_warning: string | null;
+    rates: RateView[];
+}
+
+export interface PresetEdit {
+    id: number;
+    competitor: string;
+    terminal_fee: string;
+    source: string;
+    dated_on: string;
+}

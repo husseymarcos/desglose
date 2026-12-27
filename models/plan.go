@@ -24,15 +24,17 @@ type Plan struct {
 	Rates []Rate `json:"rates,omitzero" model:"has_many"`
 }
 
-// Rate is one stored rate of a plan: a payment method, installments
-// and a settlement, with its fee and financing in basis points. A rate
-// without a settlement cannot be stored: the engine rejects it.
+// Rate is one stored rate of a plan or a preset: a payment method,
+// installments and a settlement, with its fee and financing in basis
+// points. A rate without a settlement cannot be stored: the engine
+// rejects it. Exactly one of PlanID or PresetID is set.
 type Rate struct {
 	model.Model
 
 	ID             int64         `json:"id"`
 	WorkspaceID    int64         `json:"-"`
-	PlanID         int64         `json:"-"`
+	PlanID         *int64        `json:"-"`
+	PresetID       *int64        `json:"-"`
 	Method         rates.Method  `json:"method"`
 	Installments   int64         `json:"installments"`
 	SettlementDays int64         `json:"settlement_days"`
@@ -42,7 +44,8 @@ type Rate struct {
 	CreatedAt      time.Time     `json:"-"`
 	UpdatedAt      time.Time     `json:"-"`
 
-	Plan *Plan `json:"-" model:"belongs_to"`
+	Plan   *Plan   `json:"-" model:"belongs_to"`
+	Preset *Preset `json:"-" model:"belongs_to"`
 }
 
 // Engine returns the rate as the calculation engine sees it.
