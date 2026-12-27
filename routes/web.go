@@ -119,6 +119,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/p/{token}/events", publicproposal.RecordEvent).Name("public.proposals.events").
 		Middleware(middleware.ThrottlePerMinute(120).WithBucket("proposal-activity")).
 		Without(middleware.ValidateCSRFToken{}, inertia.Middleware{})
+	route.Post("/p/{token}/simulate", publicproposal.Simulate).Name("public.proposals.simulate").
+		Middleware(middleware.ThrottlePerMinute(120).WithBucket("proposal-simulate-ip"), publicproposal.SimulateThrottle{}).
+		Without(middleware.ValidateCSRFToken{}, inertia.Middleware{})
 
 	route.Get("/invitations/{token}", invitations.Show).Name("invitations.show")
 	route.Post("/invitations/{token}", invitations.Accept).

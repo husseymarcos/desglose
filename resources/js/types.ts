@@ -198,3 +198,29 @@ export interface PreviewResult {
     field?: string;
     error?: string;
 }
+
+export interface SimulatorLine {
+    key: string;
+    method: string;
+    installments: number;
+    label: string;
+    mix_bps: number;
+    mix_label: string;
+}
+
+export interface SimulatorData {
+    lines: SimulatorLine[];
+    volume_input: string;
+    volume_label: string;
+    deduced: boolean;
+    deduced_notice?: string;
+}
+
+export interface SimulateResult {
+    ok: boolean;
+    view?: ProposalView;
+    deduced: boolean;
+    deduced_notice?: string;
+    field?: string;
+    error?: string;
+}
