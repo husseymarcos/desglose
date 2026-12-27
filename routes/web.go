@@ -82,9 +82,14 @@ func Web(route *routing.Router, cfg *config.Config) {
 				Middleware(middleware.ThrottlePerMinute(20).WithBucket("preset-write"))
 
 			route.Get("/proposals/new", proposals.Create).Name("workspaces.proposals.create")
+			route.Post("/proposals/preview", proposals.Preview).Name("workspaces.proposals.preview").
+				Middleware(middleware.ThrottlePerMinute(120).WithBucket("proposal-preview"))
 			route.Post("/proposals", proposals.Store).Name("workspaces.proposals.store").
 				Middleware(middleware.ThrottlePerMinute(20).WithBucket("proposal-create"))
 			route.Get("/proposals/{proposal}", proposals.Show).Name("workspaces.proposals.show")
+			route.Get("/proposals/{proposal}/edit", proposals.Edit).Name("workspaces.proposals.edit")
+			route.Post("/proposals/{proposal}", proposals.Update).Name("workspaces.proposals.update").
+				Middleware(middleware.ThrottlePerMinute(60).WithBucket("proposal-update"))
 			route.Get("/proposals/{proposal}/pdf", proposals.PDF).Name("workspaces.proposals.pdf")
 			route.Post("/proposals/{proposal}/share", proposals.Share).Name("workspaces.proposals.share").
 				Middleware(middleware.ThrottlePerMinute(10).WithBucket("proposal-share"))

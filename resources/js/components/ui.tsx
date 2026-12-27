@@ -40,7 +40,7 @@ export function Field({ name, label, hint, error, ...input }: FieldProps) {
                 name={name}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={describedBy || undefined}
-                className="block min-h-11 w-full rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand [&[readonly]]:bg-surface focus-visible:outline-2 aria-invalid:border-danger [&[type=color]]:p-1 [&[type=file]]:py-2.5 [&[type=file]]:text-sm"
+                className="block min-h-11 w-full min-w-0 rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand [&[readonly]]:bg-surface focus-visible:outline-2 aria-invalid:border-danger [&[type=color]]:p-1 [&[type=file]]:py-2.5 [&[type=file]]:text-sm"
                 {...input}
             />
             {hint && (
@@ -77,7 +77,7 @@ export function Select({ name, label, hint, error, children, ...select }: Select
                 name={name}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={describedBy || undefined}
-                className="min-h-11 w-full rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand focus-visible:outline-2 aria-invalid:border-danger"
+                className="min-h-11 w-full min-w-0 rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand focus-visible:outline-2 aria-invalid:border-danger"
                 {...select}
             >
                 {children}

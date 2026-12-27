@@ -37,6 +37,7 @@ var (
 	ErrPlanNotFound   = errors.New("proposals: plan not found in this workspace")
 	ErrRevoked        = errors.New("proposals: proposal was revoked")
 	ErrNotShared      = errors.New("proposals: proposal is not shared")
+	ErrNotDraft       = errors.New("proposals: proposal is not a draft")
 	ErrTokenCollision = errors.New("proposals: could not generate a unique token")
 )
 
@@ -83,6 +84,20 @@ func (s Service) CreateDraft(ctx context.Context, workspace models.Workspace, me
 	if err != nil {
 		return models.Proposal{}, err
 	}
+	input, err := EngineInput(workspace, plan, in)
+	if err != nil {
+		return models.Proposal{}, err
+	}
+	return s.storeDraft(ctx, draftFields{
+		workspaceID: workspace.ID, agentMemberID: member.ID, planID: &plan.ID,
+		in: in, input: input,
+	})
+}
+
+// EngineInput is the engine input for a draft from the plan and the
+// merchant's current situation. The plan's rates are copied in, never
+// read live later.
+func EngineInput(workspace models.Workspace, plan models.Plan, in DraftInput) (rates.Input, error) {
 	vat := in.VATBps
 	if vat == 0 {
 		vat = rates.DefaultVATBps
@@ -96,12 +111,64 @@ func (s Service) CreateDraft(ctx context.Context, workspace models.Workspace, me
 		Proposed:      plan.EngineOffer(),
 	}
 	if _, err := rates.Compare(input); err != nil {
+		return rates.Input{}, err
+	}
+	return input, nil
+}
+
+// UpdateDraft replaces an editable draft's inputs. A draft whose plan
+// was archived can still be saved with the same plan; switching plans
+// needs an active one. Shared proposals are never edited.
+func (s Service) UpdateDraft(ctx context.Context, workspace models.Workspace, proposal models.Proposal, in DraftInput) (models.Proposal, error) {
+	if proposal.WorkspaceID != workspace.ID {
+		return models.Proposal{}, ErrNotFound
+	}
+	if !proposal.IsDraft() {
+		return models.Proposal{}, ErrNotDraft
+	}
+	plan, err := planRatesFor(ctx, workspace.ID, in.PlanID, proposal.PlanID)
+	if err != nil {
 		return models.Proposal{}, err
 	}
-	return s.storeDraft(ctx, draftFields{
-		workspaceID: workspace.ID, agentMemberID: member.ID, planID: &plan.ID,
-		in: in, input: input,
-	})
+	input, err := EngineInput(workspace, plan, in)
+	if err != nil {
+		return models.Proposal{}, err
+	}
+	encoded, err := models.EncodeInput(input)
+	if err != nil {
+		return models.Proposal{}, err
+	}
+	values := db.Values{
+		"merchant_name": strings.TrimSpace(in.MerchantName), "tax_status": in.TaxStatus,
+		"situation": in.Situation, "vat_bps": input.VATBps,
+		"input_json": encoded, "plan_id": plan.ID,
+		"statement_month": nil, "current_source": nil, "note": nil,
+	}
+	if month := strings.TrimSpace(in.StatementMonth); month != "" {
+		values["statement_month"] = month
+	}
+	if source := strings.TrimSpace(in.CurrentSource); source != "" {
+		values["current_source"] = source
+	}
+	if note := strings.TrimSpace(in.Note); note != "" {
+		values["note"] = note
+	}
+	if err := model.Update(ctx, &proposal, values); err != nil {
+		return models.Proposal{}, err
+	}
+	return proposal, nil
+}
+
+func planRatesFor(ctx context.Context, workspaceID, planID int64, current *int64) (models.Plan, error) {
+	if current == nil || *current != planID {
+		return activePlanRates(ctx, workspaceID, planID)
+	}
+	plan, err := model.Query[models.Plan]().
+		WhereEq("workspace_id", workspaceID).WhereEq("id", planID).With("rates").First(ctx)
+	if db.IsNotFound(err) {
+		return models.Plan{}, ErrPlanNotFound
+	}
+	return plan, err
 }
 
 type draftFields struct {
@@ -211,7 +278,7 @@ func (s Service) Share(ctx context.Context, workspace models.Workspace, proposal
 	if proposal.Note != nil {
 		snap.Note = *proposal.Note
 	}
-	snap.StatementVAT = statementVAT(input)
+	snap.StatementVAT = StatementVAT(input)
 
 	now := s.nowTime()
 	expires := now.Add(time.Duration(workspace.ValidityDays) * 24 * time.Hour)
@@ -457,10 +524,10 @@ func agentName(ctx context.Context, workspaceID, memberID int64) (string, error)
 	return name, nil
 }
 
-// statementVAT reports whether every copied statement charge includes
+// StatementVAT reports whether every copied statement charge includes
 // VAT: true or false when they agree, nil when lines differ or there
 // are no charges.
-func statementVAT(input rates.Input) *bool {
+func StatementVAT(input rates.Input) *bool {
 	var agreed *bool
 	for _, line := range input.Lines {
 		if line.Charge == nil {
