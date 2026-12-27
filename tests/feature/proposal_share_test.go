@@ -57,7 +57,7 @@ func newPropWorld(t *testing.T, client *laraveltest.Client) propWorld {
 func addPlanRate(t *testing.T, ctx context.Context, workspaceID, planID int64, method rates.Method, feeBps, financingBps, days int64, unit rates.DayUnit) models.Rate {
 	t.Helper()
 	rate := models.Rate{
-		WorkspaceID: workspaceID, PlanID: planID, Method: method, Installments: 1,
+		WorkspaceID: workspaceID, PlanID: &planID, Method: method, Installments: 1,
 		SettlementDays: days, SettlementUnit: unit, FeeBps: feeBps, FinancingBps: financingBps,
 	}
 	if err := model.Create(ctx, &rate); err != nil {

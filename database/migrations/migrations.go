@@ -14,4 +14,6 @@ var All = []db.Migration{
 	{Name: "2026_12_26_100100_create_rates_table", Run: createRatesTable},
 	{Name: "2026_12_26_100200_create_proposals_table", Run: createProposalsTable},
 	{Name: "2026_12_26_100300_create_proposal_events_table", Run: createProposalEventsTable},
+	{Name: "2026_12_27_100000_create_presets_table", Run: createPresetsTable},
+	{Name: "2026_12_27_100100_add_preset_to_rates_table", Run: addPresetToRatesTable},
 }

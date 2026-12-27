@@ -16,6 +16,8 @@ export default function WorkspaceLayout({ title, children }: Props) {
     const base = `/w/${workspace.id}`;
     const links = [
         { href: base, label: 'Inicio' },
+        { href: `${base}/plans`, label: 'Planes' },
+        { href: `${base}/presets`, label: 'Presets' },
         ...(isAdmin
             ? [
                   { href: `${base}/members`, label: 'Gestores' },
