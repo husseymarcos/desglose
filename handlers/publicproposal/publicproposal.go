@@ -80,6 +80,7 @@ func Show(r *web.Request) *web.Response {
 		"activity_notice":  activityNotice,
 		"advance_url":      advance,
 		"advance_label":    "Avanzar por WhatsApp",
+		"simulator":        proposals.SimulatorFor(snap),
 	})
 	return activity.EnsureVisitCookie(r, resp)
 }

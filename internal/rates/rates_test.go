@@ -392,3 +392,37 @@ func TestSplitVolume(t *testing.T) {
 		}
 	}
 }
+
+func TestMixSharesSumToOneHundred(t *testing.T) {
+	for _, tt := range []struct {
+		volumes []int64
+		want    []int64
+	}{
+		{[]int64{1_000_000_000}, []int64{10000}},
+		{[]int64{600, 400}, []int64{6000, 4000}},
+		{[]int64{1, 1, 1}, []int64{3334, 3333, 3333}},
+		{[]int64{0, 500, 500}, []int64{0, 5000, 5000}},
+	} {
+		got, err := MixShares(tt.volumes)
+		if err != nil {
+			t.Fatalf("MixShares(%v): %v", tt.volumes, err)
+		}
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("MixShares(%v) = %v, want %v", tt.volumes, got, tt.want)
+		}
+	}
+	var sum int64
+	got, _ := MixShares([]int64{7, 11, 13})
+	for _, s := range got {
+		sum += s
+	}
+	if sum != 10000 {
+		t.Errorf("MixShares shares sum to %d, want 10000", sum)
+	}
+	if _, err := MixShares([]int64{0, 0}); !errors.Is(err, ErrInvalidVolume) {
+		t.Errorf("zero volumes error = %v, want ErrInvalidVolume", err)
+	}
+	if _, err := MixShares(nil); !errors.Is(err, ErrInvalidMix) {
+		t.Errorf("empty volumes error = %v, want ErrInvalidMix", err)
+	}
+}

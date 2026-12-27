@@ -1,9 +1,10 @@
 import { Form } from '@inertiajs/react';
 import { useEffect } from 'react';
 
+import ProposalSimulator from '../components/ProposalSimulator';
 import ProposalTable from '../components/ProposalTable';
 import { primaryButton, secondaryButton } from '../components/ui';
-import type { ProposalView } from '../types';
+import type { ProposalView, SimulatorData } from '../types';
 
 interface Props {
     proposal: ProposalView;
@@ -19,6 +20,7 @@ interface Props {
     activity_notice: string;
     advance_url: string | null;
     advance_label: string;
+    simulator: SimulatorData;
 }
 
 const heroClass: Record<ProposalView['headline_kind'], string> = {
@@ -121,6 +123,17 @@ export default function PublicProposal(props: Props) {
                 )}
 
                 <ProposalTable view={view} disclaimer={props.disclaimer} />
+
+                {props.simulator.lines.length > 0 && (
+                    <ProposalSimulator
+                        token={props.token}
+                        simulator={props.simulator}
+                        waiting={props.waiting_on}
+                        disclaimer={props.disclaimer}
+                        brandColor={props.brand_color}
+                        textColor={props.text_color}
+                    />
+                )}
 
                 {view.annual_rate_label && (
                     <section
