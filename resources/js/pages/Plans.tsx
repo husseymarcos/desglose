@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 
-import { primaryButton, secondaryButton, textLink } from '../components/ui';
+import { dangerButton, primaryButton, secondaryButton, textLink } from '../components/ui';
 import WorkspaceLayout from '../layouts/WorkspaceLayout';
 import type { PlanRow, RateView, Workspace } from '../types';
 
@@ -42,7 +42,7 @@ export default function Plans({ plans }: Props) {
             )}
 
             {plans.length === 0 ? (
-                <p role="status" className="rounded-lg border border-muted/30 bg-white px-4 py-3">
+                <p role="status" className="rounded-3xl bg-white px-4 py-3">
                     {isAdmin
                         ? 'Todavía no hay planes. Creá el primero para armar propuestas.'
                         : 'Todavía no hay planes cargados. Pedile a un admin que cargue uno.'}
@@ -50,7 +50,7 @@ export default function Plans({ plans }: Props) {
             ) : (
                 <ul className="space-y-4">
                     {plans.map((plan) => (
-                        <li key={plan.id} className="rounded-lg border border-muted/30 bg-white p-4">
+                        <li key={plan.id} className="rounded-3xl bg-white p-4">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                                 <h2 className="text-lg font-semibold wrap-anywhere">{plan.name}</h2>
                                 <p className="text-sm text-muted">
@@ -62,38 +62,41 @@ export default function Plans({ plans }: Props) {
                                 <RateList rates={plan.rates} />
                             </div>
                             {isAdmin && (
-                                <div className="mt-4 flex flex-wrap items-center gap-3">
-                                    <Link href={`${base}/plans/${plan.id}/edit`} className={`${textLink} text-sm`}>
-                                        Editar
-                                    </Link>
-                                    <Link
-                                        href={`${base}/plans/${plan.id}/duplicate`}
-                                        method="post"
-                                        as="button"
-                                        className={`${secondaryButton} min-h-10 px-3 text-sm`}
-                                    >
-                                        Duplicar
-                                    </Link>
-                                    {plan.active ? (
-                                        <Link
-                                            href={`${base}/plans/${plan.id}/archive`}
-                                            method="post"
-                                            as="button"
-                                            className={`${secondaryButton} min-h-10 px-3 text-sm text-danger`}
-                                        >
-                                            Archivar
+                                <details className="mt-3">
+                                    <summary className="py-2 font-medium">Administrar plan</summary>
+                                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                                        <Link href={`${base}/plans/${plan.id}/edit`} className={`${textLink} text-sm`}>
+                                            Editar
                                         </Link>
-                                    ) : (
                                         <Link
-                                            href={`${base}/plans/${plan.id}/restore`}
+                                            href={`${base}/plans/${plan.id}/duplicate`}
                                             method="post"
                                             as="button"
                                             className={`${secondaryButton} min-h-10 px-3 text-sm`}
                                         >
-                                            Reactivar
+                                            Duplicar
                                         </Link>
-                                    )}
-                                </div>
+                                        {plan.active ? (
+                                            <Link
+                                                href={`${base}/plans/${plan.id}/archive`}
+                                                method="post"
+                                                as="button"
+                                                className={`${dangerButton} min-h-10 px-4 text-sm`}
+                                            >
+                                                Archivar
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                href={`${base}/plans/${plan.id}/restore`}
+                                                method="post"
+                                                as="button"
+                                                className={`${secondaryButton} min-h-10 px-3 text-sm`}
+                                            >
+                                                Reactivar
+                                            </Link>
+                                        )}
+                                    </div>
+                                </details>
                             )}
                         </li>
                     ))}

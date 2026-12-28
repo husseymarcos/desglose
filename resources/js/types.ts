@@ -68,6 +68,14 @@ export interface ProposalSummary {
 }
 
 export interface ProposalListRow {
+    ticket: {
+        plan: string;
+        estimated: boolean;
+        current: string;
+        proposed: string;
+        days: string;
+        lines: { method: string; savings: string }[];
+    } | null;
     id: number;
     merchant_name: string;
     status_label: string;

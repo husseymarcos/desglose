@@ -1,3 +1,4 @@
+import { Dial } from './Controls';
 import { useEffect, useRef, useState } from 'react';
 
 import ProposalTable from './ProposalTable';
@@ -225,7 +226,7 @@ export default function ProposalSimulator({ token, simulator, waiting, disclaime
             </div>
 
             <div className="space-y-2">
-                <label htmlFor="sim-volume" className="block text-sm font-medium">
+                <label htmlFor="sim-volume" className="line-label">
                     Volumen mensual, en $
                 </label>
                 <input
@@ -234,7 +235,7 @@ export default function ProposalSimulator({ token, simulator, waiting, disclaime
                     inputMode="decimal"
                     value={volume}
                     onChange={(event) => setVolume(event.target.value)}
-                    className="block min-h-11 w-full min-w-0 rounded-lg border border-muted/60 bg-white px-3 text-base outline-brand focus-visible:outline-2"
+                    className="line-control"
                 />
                 <p className="text-sm text-muted">Hoy: {simulator.volume_label} por mes.</p>
             </div>
@@ -251,26 +252,21 @@ export default function ProposalSimulator({ token, simulator, waiting, disclaime
                                 </label>
                                 <span className="flex shrink-0 items-center gap-1 text-sm tabular-nums">
                                     <input
+                                        id={`sim-mix-${line.key}`}
                                         aria-label={`${line.label}, mix en porcentaje`}
                                         type="text"
                                         inputMode="decimal"
                                         value={mixText[index] ?? ''}
                                         onChange={(event) => changeMixText(index, event.target.value)}
-                                        className="min-h-11 w-20 rounded-lg border border-muted/60 bg-white px-2 text-right text-base outline-brand focus-visible:outline-2"
+                                        className="line-control max-w-20 text-right"
                                     />
                                     <span aria-hidden="true">%</span>
                                 </span>
                             </div>
-                            <input
-                                id={`sim-mix-${line.key}`}
-                                type="range"
-                                min={0}
-                                max={100}
-                                step={1}
+                            <Dial
+                                label={line.label + ', mezcla'}
                                 value={Math.round((mix[index] ?? 0) / 100)}
-                                onChange={(event) => changeMix(index, Number(event.target.value) * 100)}
-                                aria-label={`${line.label}, mezcla`}
-                                className="block min-h-11 w-full accent-brand"
+                                onChange={(v) => changeMix(index, v * 100)}
                             />
                         </div>
                     ))}
@@ -314,7 +310,7 @@ export default function ProposalSimulator({ token, simulator, waiting, disclaime
                     <div
                         className={`rounded-lg px-4 py-4 ${
                             view.headline_kind === 'saving'
-                                ? 'bg-mint text-ink'
+                                ? 'bg-brand/10 text-ink'
                                 : view.headline_kind === 'extra'
                                   ? 'border border-danger/40 bg-white text-danger'
                                   : 'border border-muted/30 bg-white text-ink'

@@ -10,6 +10,7 @@ Un ticket de vidrio sobre azul, con tres renglones que se achican. El último, e
 - Tamaños para web, iOS y macOS: `brand/export/`. Las etiquetas están en `brand/export/web/head.html`.
 
 ## Colores
+La paleta vigente de la interfaz está en [system.css](../resources/css/system.css). Consultá [el sistema de diseño](../DESIGN.md) para modificarla. La tabla siguiente documenta la paleta original de marca.
 
 Los azules y el verde salen del ícono. El resto es una propuesta inicial.
 

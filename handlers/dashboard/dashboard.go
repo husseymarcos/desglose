@@ -11,7 +11,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
-	"app/internal/money"
 	"app/internal/rates"
 	"app/models"
 	propsvc "app/proposals"
@@ -40,13 +39,26 @@ func Index(r *web.Request) *web.Response {
 	return inertia.Render("Workspaces", inertia.Props{"workspaces": brands})
 }
 
+type ticketLine struct {
+	Method  string `json:"method"`
+	Savings string `json:"savings"`
+}
+type ticket struct {
+	Plan      string       `json:"plan"`
+	Current   string       `json:"current"`
+	Proposed  string       `json:"proposed"`
+	Days      string       `json:"days"`
+	Estimated bool         `json:"estimated"`
+	Lines     []ticketLine `json:"lines"`
+}
 type proposalRow struct {
-	ID           int64  `json:"id"`
-	MerchantName string `json:"merchant_name"`
-	StatusLabel  string `json:"status_label"`
-	MonthlyLabel string `json:"monthly_label"`
-	UpdatedLabel string `json:"updated_label"`
-	OpensCount   int64  `json:"opens_count"`
+	Ticket       *ticket `json:"ticket"`
+	ID           int64   `json:"id"`
+	MerchantName string  `json:"merchant_name"`
+	StatusLabel  string  `json:"status_label"`
+	MonthlyLabel string  `json:"monthly_label"`
+	UpdatedLabel string  `json:"updated_label"`
+	OpensCount   int64   `json:"opens_count"`
 	// ActivityLabel is "Se abrió 3 veces · Última el ..." or "" when
 	// the link was never opened. It never claims to know who opened.
 	ActivityLabel string `json:"activity_label"`
@@ -72,16 +84,33 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	planNames := map[int64]string{}
+	var ids []int64
+	for _, p := range found {
+		if !p.IsShared() && p.PlanID != nil {
+			ids = append(ids, *p.PlanID)
+		}
+	}
+	if len(ids) > 0 {
+		plans, err := access.Scoped[models.Plan](a).WhereIn("id", ids).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		for _, plan := range plans {
+			planNames[plan.ID] = plan.Name
+		}
+	}
 	now := date.Now(r)
 	rows := make([]proposalRow, 0, len(found))
 	for _, proposal := range found {
 		row := proposalRow{
 			ID: proposal.ID, MerchantName: proposal.MerchantName,
-			StatusLabel:  propsvc.StatusLabel(proposal, now),
-			MonthlyLabel: monthlyLabel(proposal),
+			StatusLabel: propsvc.StatusLabel(proposal, now),
+
 			UpdatedLabel: propsvc.FormatDateES(proposal.UpdatedAt),
 			updatedAt:    proposal.UpdatedAt,
 		}
+		row.MonthlyLabel, row.Ticket = proposalTicket(proposal, planNames)
 		if st, ok := stats[proposal.ID]; ok {
 			row.OpensCount = st.opens
 			row.ActivityLabel = opensLabel(st.opens, st.lastOpened)
@@ -157,24 +186,33 @@ func opensLabel(count int64, last time.Time) string {
 	return fmt.Sprintf("Se abrió %d %s · Última el %s", count, noun, propsvc.FormatDateES(last))
 }
 
-// monthlyLabel is the saving as the gestor last computed it: from
-// the frozen snapshot when shared, from the stored draft input
-// while it is a draft.
-func monthlyLabel(p models.Proposal) string {
+// Shared tickets always use the frozen plan and result.
+func proposalTicket(p models.Proposal, names map[int64]string) (string, *ticket) {
+	var snap models.Snapshot
 	if p.IsShared() {
-		snap, err := p.SnapshotFrom()
+		frozen, err := p.SnapshotFrom()
 		if err != nil {
-			return ""
+			return "", nil
 		}
-		return money.Signed(snap.Result.MonthlySavings)
+		snap = frozen
+	} else {
+		input, err := p.DecodeInput()
+		if err != nil {
+			return "", nil
+		}
+		res, err := rates.Compare(input)
+		if err != nil {
+			return "", nil
+		}
+		snap = models.Snapshot{Situation: p.Situation, TaxStatus: p.TaxStatus, VATBps: p.VATBps, Input: input, Result: res}
+		if p.PlanID != nil {
+			snap.PlanName = names[*p.PlanID]
+		}
 	}
-	input, err := p.DecodeInput()
-	if err != nil {
-		return ""
+	v := propsvc.BuildView(snap, snap.Result, false)
+	t := &ticket{Plan: v.PlanName, Current: v.Totals.TotalCurrent, Proposed: v.Totals.TotalProposed, Days: v.DaysLabel, Estimated: snap.Situation != models.Real, Lines: make([]ticketLine, 0, len(v.Lines))}
+	for _, line := range v.Lines {
+		t.Lines = append(t.Lines, ticketLine{Method: line.MethodLabel, Savings: line.SavingsLabel})
 	}
-	res, err := rates.Compare(input)
-	if err != nil {
-		return ""
-	}
-	return money.Signed(res.MonthlySavings)
+	return v.MonthlyLabel, t
 }

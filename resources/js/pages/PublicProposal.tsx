@@ -1,3 +1,4 @@
+import { YesNo } from '../components/Controls';
 import { Form } from '@inertiajs/react';
 import { useEffect } from 'react';
 
@@ -24,7 +25,7 @@ interface Props {
 }
 
 const heroClass: Record<ProposalView['headline_kind'], string> = {
-    saving: 'bg-mint text-ink',
+    saving: 'bg-brand/10 text-ink',
     same: 'bg-white text-ink border border-muted/30',
     extra: 'bg-white text-danger border border-danger/40',
 };
@@ -81,7 +82,7 @@ export default function PublicProposal(props: Props) {
                 )}
 
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
+                    <h1 className="text-3xl font-semibold tracking-tight wrap-anywhere">
                         Propuesta para {view.merchant_name}
                     </h1>
                     <p className="mt-1 text-muted">
@@ -91,7 +92,7 @@ export default function PublicProposal(props: Props) {
 
                 <section
                     aria-label="El ahorro, en pesos"
-                    className={`rounded-lg px-5 py-5 ${heroClass[view.headline_kind]}`}
+                    className={`rounded-panel px-5 py-6 ${heroClass[view.headline_kind]}`}
                 >
                     <p className="text-sm font-medium">Ahorro por mes</p>
                     <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{view.headline}</p>
@@ -125,14 +126,19 @@ export default function PublicProposal(props: Props) {
                 <ProposalTable view={view} disclaimer={props.disclaimer} />
 
                 {props.simulator.lines.length > 0 && (
-                    <ProposalSimulator
-                        token={props.token}
-                        simulator={props.simulator}
-                        waiting={props.waiting_on}
-                        disclaimer={props.disclaimer}
-                        brandColor={props.brand_color}
-                        textColor={props.text_color}
-                    />
+                    <details className="rounded-3xl bg-brand/10 p-4">
+                        <summary className="font-semibold">Simulá con otras ventas</summary>
+                        <div className="mt-4">
+                            <ProposalSimulator
+                                token={props.token}
+                                simulator={props.simulator}
+                                waiting={props.waiting_on}
+                                disclaimer={props.disclaimer}
+                                brandColor={props.brand_color}
+                                textColor={props.text_color}
+                            />
+                        </div>
+                    </details>
                 )}
 
                 {view.annual_rate_label && (
@@ -142,21 +148,17 @@ export default function PublicProposal(props: Props) {
                     >
                         <Form key={String(props.waiting_on)} action={`/p/${props.token}`} method="get">
                             <div className="flex items-start gap-3">
-                                <input
-                                    id="espera"
-                                    type="checkbox"
-                                    name="espera"
-                                    value="1"
-                                    defaultChecked={props.waiting_on}
-                                    className="mt-0.5 size-5 shrink-0 accent-[#0a4dff]"
-                                />
-                                <label htmlFor="espera" className="font-medium">
-                                    Sumar el costo de esperar la acreditación
+                                <div>
+                                    <YesNo
+                                        name="espera"
+                                        label="Sumar el costo de esperar la acreditación"
+                                        initial={props.waiting_on}
+                                    />
                                     <span className="block text-sm font-normal text-muted">
                                         TNA de referencia: {view.annual_rate_label}. Los plazos en días hábiles se
                                         convierten a corridos de forma aproximada.
                                     </span>
-                                </label>
+                                </div>
                             </div>
                             <button type="submit" className={`${secondaryButton} mt-4`}>
                                 Ver la cuenta

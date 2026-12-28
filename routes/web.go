@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/dashboard"
+	"app/handlers/designsystem"
 	"app/handlers/invitations"
 	"app/handlers/members"
 	"app/handlers/passwordlinks"
@@ -28,6 +29,9 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
+	if cfg.App.Env == config.Local || cfg.App.Env == config.Testing {
+		route.Get("/design-system", designsystem.Show).Name("design_system")
+	}
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/register", registrations.Create).Name("register")

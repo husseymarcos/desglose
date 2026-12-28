@@ -11,4 +11,5 @@ func TestTheWelcomePageRenders(t *testing.T) {
 
 	client.Get("/").AssertOK().AssertInertia("Welcome")
 	client.Get("/up").AssertOK()
+	client.Get("/design-system").AssertOK().AssertInertia("DesignSystem")
 }
