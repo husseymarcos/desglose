@@ -44,7 +44,7 @@ export default function Presets({ presets }: Props) {
             )}
 
             {presets.length === 0 ? (
-                <p role="status" className="rounded-lg border border-muted/30 bg-white px-4 py-3">
+                <p role="status" className="rounded-3xl bg-white px-4 py-3">
                     {isAdmin
                         ? 'Todavía no hay presets cargados. Cargá uno con la fuente y la fecha de las tasas.'
                         : 'Todavía no hay presets cargados. Pedile a un admin que cargue uno.'}
@@ -52,7 +52,7 @@ export default function Presets({ presets }: Props) {
             ) : (
                 <ul className="space-y-4">
                     {presets.map((preset) => (
-                        <li key={preset.id} className="rounded-lg border border-muted/30 bg-white p-4">
+                        <li key={preset.id} className="rounded-3xl bg-white p-4">
                             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                                 <h2 className="text-lg font-semibold wrap-anywhere">{preset.competitor}</h2>
                                 <p className="text-sm text-muted">
@@ -75,38 +75,44 @@ export default function Presets({ presets }: Props) {
                                 <RateList rates={preset.rates} />
                             </div>
                             {isAdmin && (
-                                <div className="mt-4 flex flex-wrap items-center gap-3">
-                                    <Link href={`${base}/presets/${preset.id}/edit`} className={`${textLink} text-sm`}>
-                                        Editar
-                                    </Link>
-                                    <Link
-                                        href={`${base}/presets/${preset.id}/duplicate`}
-                                        method="post"
-                                        as="button"
-                                        className={`${secondaryButton} min-h-10 px-3 text-sm`}
-                                    >
-                                        Duplicar
-                                    </Link>
-                                    {preset.active ? (
+                                <details className="mt-3">
+                                    <summary className="py-2 font-medium">Administrar preset</summary>
+                                    <div className="mt-4 flex flex-wrap items-center gap-3">
                                         <Link
-                                            href={`${base}/presets/${preset.id}/archive`}
-                                            method="post"
-                                            as="button"
-                                            className={`${secondaryButton} min-h-10 px-3 text-sm text-danger`}
+                                            href={`${base}/presets/${preset.id}/edit`}
+                                            className={`${textLink} text-sm`}
                                         >
-                                            Archivar
+                                            Editar
                                         </Link>
-                                    ) : (
                                         <Link
-                                            href={`${base}/presets/${preset.id}/restore`}
+                                            href={`${base}/presets/${preset.id}/duplicate`}
                                             method="post"
                                             as="button"
                                             className={`${secondaryButton} min-h-10 px-3 text-sm`}
                                         >
-                                            Reactivar
+                                            Duplicar
                                         </Link>
-                                    )}
-                                </div>
+                                        {preset.active ? (
+                                            <Link
+                                                href={`${base}/presets/${preset.id}/archive`}
+                                                method="post"
+                                                as="button"
+                                                className={`${secondaryButton} min-h-10 px-3 text-sm text-danger`}
+                                            >
+                                                Archivar
+                                            </Link>
+                                        ) : (
+                                            <Link
+                                                href={`${base}/presets/${preset.id}/restore`}
+                                                method="post"
+                                                as="button"
+                                                className={`${secondaryButton} min-h-10 px-3 text-sm`}
+                                            >
+                                                Reactivar
+                                            </Link>
+                                        )}
+                                    </div>
+                                </details>
                             )}
                         </li>
                     ))}

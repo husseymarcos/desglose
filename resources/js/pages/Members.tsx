@@ -1,6 +1,6 @@
 import { Form, Link, usePage } from '@inertiajs/react';
 
-import { Field, primaryButton, textLink } from '../components/ui';
+import { Field, Select, primaryButton, textLink } from '../components/ui';
 import WorkspaceLayout from '../layouts/WorkspaceLayout';
 import { roleNames, type Role, type Workspace } from '../types';
 
@@ -127,27 +127,10 @@ export default function Members({ members, invitations, invitation_days: days }:
                                 hint={`Le mandamos un link que vence en ${days} días. Si ya lo invitaste, el anterior deja de andar.`}
                                 error={invalid.email}
                             />
-                            <fieldset>
-                                <legend className="text-sm font-medium">Rol</legend>
-                                {(['agent', 'admin'] as const).map((role) => (
-                                    <label key={role} className="flex min-h-11 items-center gap-3">
-                                        <input
-                                            type="radio"
-                                            name="role"
-                                            value={role}
-                                            defaultChecked={role === 'agent'}
-                                            className="size-5 accent-brand"
-                                        />
-                                        <span>
-                                            {roleNames[role]}
-                                            <span className="text-sm text-muted">
-                                                {role === 'agent' ? ' · arma sus propuestas' : ' · maneja toda la red'}
-                                            </span>
-                                        </span>
-                                    </label>
-                                ))}
-                                {invalid.role && <p className="text-sm text-danger">{invalid.role}</p>}
-                            </fieldset>
+                            <Select label="Rol" name="role" defaultValue="agent" error={invalid.role}>
+                                <option value="agent">{roleNames.agent} · arma sus propuestas</option>
+                                <option value="admin">{roleNames.admin} · maneja toda la red</option>
+                            </Select>
                             <button type="submit" disabled={processing} className={primaryButton}>
                                 Mandar invitación
                             </button>

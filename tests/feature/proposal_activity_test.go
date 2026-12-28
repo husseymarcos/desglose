@@ -227,6 +227,9 @@ func TestListOrdersByLastActivityAndScopesByAgent(t *testing.T) {
 	client.ActingAs(&w.tm.agent).Get(w.tm.path).AssertOK().AssertInertia("Dashboard").
 		AssertPropCount("proposals", 2).
 		AssertProp("proposals.0.id", a.ID).
+		AssertProp("proposals.0.ticket.plan", "Plan Sur").
+		AssertProp("proposals.0.ticket.estimated", true).
+		AssertProp("proposals.0.ticket.lines.0.savings", "+$ 121.000").
 		AssertProp("proposals.0.opens_count", int64(1)).
 		AssertProp("proposals.0.activity_label", fmt.Sprintf("Se abrió 1 vez · Última el %s", proposals.FormatDateES(eventsA[0].OccurredAt))).
 		AssertProp("proposals.1.id", b.ID).

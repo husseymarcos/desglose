@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 
 import ProposalTable from '../components/ProposalTable';
-import { primaryButton, secondaryButton, textLink } from '../components/ui';
+import { dangerButton, primaryButton, secondaryButton, textLink } from '../components/ui';
 import WorkspaceLayout from '../layouts/WorkspaceLayout';
 import type { ProposalActivityItem, ProposalSummary, ProposalView, Workspace } from '../types';
 
@@ -17,10 +17,9 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
     const base = `/w/${workspace.id}/proposals/${proposal.id}`;
 
     return (
-        <WorkspaceLayout title="Propuesta">
+        <WorkspaceLayout title={proposal.merchant_name}>
             <p className="text-muted">
-                <span className="font-medium text-ink">{proposal.merchant_name}</span> · {proposal.status_label} ·{' '}
-                {proposal.tax_label}
+                {proposal.status_label} · {proposal.tax_label}
             </p>
 
             {errors?.proposal && (
@@ -36,9 +35,14 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
 
             {view && (
                 <>
-                    <section aria-label="El ahorro" className="rounded-lg bg-mint px-5 py-4 text-ink">
+                    <section
+                        aria-label="El ahorro"
+                        className={`rounded-panel p-6 ${view.headline_kind === 'extra' ? 'bg-danger/10' : 'bg-brand/10'}`}
+                    >
                         <p className="text-sm font-medium">Ahorro por mes</p>
-                        <p className="text-2xl font-semibold tabular-nums">{view.monthly_label}</p>
+                        <p className="text-3xl tracking-tight font-semibold tabular-nums wrap-anywhere">
+                            {view.monthly_label}
+                        </p>
                         <p className="mt-1 text-sm">
                             {view.annual_label} · {view.days_label}
                         </p>
@@ -46,19 +50,20 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                     <p className="text-sm text-muted">
                         {view.situation_label}. {view.situation_detail} Plan: {view.plan_name}.
                     </p>
-                    <ProposalTable view={view} disclaimer="No incluye retenciones ni percepciones." />
+                    <details className="rounded-3xl bg-white p-5">
+                        <summary className="font-semibold">Ver desglose</summary>
+                        <div className="mt-4">
+                            <ProposalTable view={view} disclaimer="No incluye retenciones ni percepciones." />
+                        </div>
+                    </details>
                 </>
             )}
 
             {proposal.status === 'shared' && proposal.public_url && (
-                <section
-                    aria-label="Link público"
-                    className="space-y-3 rounded-lg border border-muted/30 bg-white px-4 py-4"
-                >
-                    <p className="font-medium">Link para el comercio</p>
+                <section aria-label="Link público" className="space-y-3">
                     <p className="wrap-anywhere text-sm">
                         <a href={proposal.public_url} target="_blank" rel="noopener noreferrer" className={textLink}>
-                            {proposal.public_url}
+                            Ver propuesta del comercio
                         </a>
                     </p>
                     {proposal.expires_at_label && (
@@ -70,18 +75,11 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                                 href={proposal.share_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className={primaryButton}
+                                className={`${primaryButton} w-full`}
                             >
                                 Abrir WhatsApp
                             </a>
                         )}
-                        <a href={`${base}/pdf`} className={secondaryButton}>
-                            Bajar el PDF
-                        </a>
-                    </p>
-                    <p className="text-sm text-muted">
-                        Lo que ve el comercio no cambia aunque cambies el plan, el logo o la TNA. Para corregirla,
-                        duplicá.
                     </p>
                 </section>
             )}
@@ -115,32 +113,42 @@ export default function ProposalDetail({ proposal, view, error_label: errorLabel
                 </p>
             )}
 
-            <div className="flex flex-wrap gap-3">
-                {proposal.status === 'draft' && (
-                    <Link href={`${base}/edit`} className={secondaryButton}>
+            {proposal.status === 'draft' && (
+                <div className="grid gap-3 text-center">
+                    {proposal.can_share && (
+                        <Link href={`${base}/share`} method="post" as="button" className={primaryButton}>
+                            Crear link para compartir
+                        </Link>
+                    )}
+                    <Link href={`${base}/edit`} className={proposal.can_share ? textLink : primaryButton}>
                         Editar borrador
                     </Link>
-                )}
-                {proposal.status === 'draft' && proposal.can_share && (
-                    <Link href={`${base}/share`} method="post" as="button" className={primaryButton}>
-                        Compartir por WhatsApp
+                </div>
+            )}
+            <details className="rounded-3xl bg-white p-5">
+                <summary className="font-medium">Más opciones</summary>
+                <div className="mt-3 grid gap-2">
+                    {proposal.status === 'shared' && proposal.public_url && (
+                        <a href={`${base}/pdf`} className={secondaryButton}>
+                            Bajar el PDF
+                        </a>
+                    )}
+                    <Link href={`${base}/duplicate`} method="post" as="button" className={secondaryButton}>
+                        Duplicar como borrador
                     </Link>
-                )}
-                <Link href={`${base}/duplicate`} method="post" as="button" className={secondaryButton}>
-                    Duplicar como borrador
-                </Link>
-                {proposal.can_revoke && (
-                    <Link
-                        href={`${base}/revoke`}
-                        method="post"
-                        as="button"
-                        className={`${secondaryButton} text-danger`}
-                        aria-label="Dar de baja el link de esta propuesta"
-                    >
-                        Dar de baja el link
-                    </Link>
-                )}
-            </div>
+                    {proposal.can_revoke && (
+                        <Link
+                            href={`${base}/revoke`}
+                            method="post"
+                            as="button"
+                            className={dangerButton}
+                            aria-label="Dar de baja el link de esta propuesta"
+                        >
+                            Dar de baja el link
+                        </Link>
+                    )}
+                </div>
+            </details>
 
             {proposal.status === 'shared' && (
                 <p className="text-sm text-muted">Una propuesta compartida no se edita. Para corregirla se duplica.</p>

@@ -1,3 +1,4 @@
+import { LogoZone, Swatches } from '../components/Controls';
 import { Form, Link, usePage } from '@inertiajs/react';
 
 import { Field, primaryButton, textLink } from '../components/ui';
@@ -53,22 +54,8 @@ export default function Settings({ whatsapp, validity_days: validityDays, refere
                 {({ errors, processing }) => (
                     <>
                         <Field name="name" label="Nombre" defaultValue={workspace.name} error={errors.name} />
-                        <Field
-                            name="logo"
-                            label="Logo"
-                            type="file"
-                            accept="image/png,image/jpeg,image/webp"
-                            hint="PNG, JPG o WebP, hasta 2 MB."
-                            error={errors.logo}
-                        />
-                        <Field
-                            name="brand_color"
-                            label="Color"
-                            type="color"
-                            defaultValue={workspace.color}
-                            hint="Si es muy claro para texto blanco, usamos texto negro."
-                            error={errors.brand_color}
-                        />
+                        <LogoZone name="logo" error={errors.logo} />
+                        <Swatches initial={workspace.color} error={errors.brand_color} />
                         <Field
                             name="whatsapp"
                             label="WhatsApp de la red"

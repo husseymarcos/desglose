@@ -170,50 +170,8 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                 </p>
             ) : (
                 <>
-                    <section aria-label="Ahorro calculado" aria-live="polite" className="space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-lg font-semibold">Ahorro</h2>
-                            {previewing && <span className="text-sm text-muted">Calculando…</span>}
-                        </div>
-                        {previewError && (
-                            <p
-                                role="alert"
-                                className="rounded-lg border border-danger/40 bg-white px-4 py-3 text-sm text-danger"
-                            >
-                                {previewError}
-                            </p>
-                        )}
-                        {preview ? (
-                            <>
-                                <div
-                                    className={`rounded-lg px-4 py-3 ${
-                                        preview.headline_kind === 'saving'
-                                            ? 'bg-mint text-ink'
-                                            : preview.headline_kind === 'extra'
-                                              ? 'border border-danger/40 bg-white text-danger'
-                                              : 'border border-muted/30 bg-white text-ink'
-                                    }`}
-                                >
-                                    <p className="text-sm font-medium">Ahorro por mes</p>
-                                    <p className="text-2xl font-semibold tabular-nums wrap-anywhere">
-                                        {preview.headline}
-                                    </p>
-                                    <p className="mt-1 text-sm">{preview.annual_label}</p>
-                                    <p className="text-sm">{preview.days_label}</p>
-                                </div>
-                                <ProposalTable view={preview} disclaimer="No incluye retenciones ni percepciones." />
-                            </>
-                        ) : (
-                            !previewError && (
-                                <p className="text-sm text-muted">
-                                    Completá los datos y el ahorro se va a calcular acá, con la cuenta del servidor.
-                                </p>
-                            )
-                        )}
-                    </section>
-
                     <form onSubmit={submit} className="min-w-0 max-w-2xl space-y-6">
-                        <div className="space-y-5">
+                        <div className="space-y-4 rounded-3xl bg-white p-5">
                             <Field
                                 name="merchant_name"
                                 label="Comercio"
@@ -256,51 +214,28 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                 hint="Dejalo vacío si no paga abono."
                                 error={formErrors.current_terminal_fee}
                             />
-                            <Field
-                                name="note"
-                                label="Nota para el comercio (opcional)"
-                                value={data.note}
-                                onChange={(event) => set('note', event.target.value)}
-                                error={formErrors.note}
-                            />
+                            <details open={!!formErrors.note || !!initial.note}>
+                                <summary className="py-2 text-sm font-medium">Agregar nota para el comercio</summary>
+                                <Field
+                                    name="note"
+                                    label="Nota"
+                                    value={data.note}
+                                    onChange={(event) => set('note', event.target.value)}
+                                    error={formErrors.note}
+                                />
+                            </details>
                         </div>
 
-                        <fieldset className="space-y-3">
-                            <legend className="text-base font-semibold">Situación actual</legend>
-                            <div className="grid gap-2 sm:grid-cols-2">
-                                <label className="flex min-h-11 items-start gap-3 rounded-lg border border-muted/30 bg-white p-3">
-                                    <input
-                                        type="radio"
-                                        name="situation"
-                                        value="real"
-                                        checked={isReal}
-                                        onChange={() => set('situation', 'real')}
-                                        className="mt-0.5 size-5 shrink-0 accent-brand"
-                                    />
-                                    <span>
-                                        <span className="block font-medium">Real</span>
-                                        <span className="block text-sm text-muted">
-                                            Copio una liquidación del comercio.
-                                        </span>
-                                    </span>
-                                </label>
-                                <label className="flex min-h-11 items-start gap-3 rounded-lg border border-muted/30 bg-white p-3">
-                                    <input
-                                        type="radio"
-                                        name="situation"
-                                        value="estimated"
-                                        checked={!isReal}
-                                        onChange={() => set('situation', 'estimated')}
-                                        className="mt-0.5 size-5 shrink-0 accent-brand"
-                                    />
-                                    <span>
-                                        <span className="block font-medium">Estimada</span>
-                                        <span className="block text-sm text-muted">Uso un preset o tasas a mano.</span>
-                                    </span>
-                                </label>
-                            </div>
-                            {formErrors.situation && <p className="text-sm text-danger">{formErrors.situation}</p>}
-                        </fieldset>
+                        <Select
+                            name="situation"
+                            label="¿Qué datos tenés?"
+                            value={data.situation}
+                            onChange={(e) => set('situation', e.target.value)}
+                            error={formErrors.situation}
+                        >
+                            <option value="real">Una liquidación</option>
+                            <option value="estimated">Tasas para estimar</option>
+                        </Select>
 
                         {isReal ? (
                             <>
@@ -328,7 +263,7 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                     {methodFields.map((method) => (
                                         <fieldset
                                             key={method.key}
-                                            className="min-w-0 space-y-4 rounded-lg border border-muted/30 bg-white p-4"
+                                            className="min-w-0 space-y-4 rounded-3xl bg-white p-4"
                                         >
                                             <legend className="px-1 font-medium">{method.label}</legend>
                                             <div className="grid gap-4 sm:grid-cols-2">
@@ -363,7 +298,7 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                                 />
                                                 <Select
                                                     name={method.unit}
-                                                    label="Unidad del plazo"
+                                                    label="Tipo de día"
                                                     value={data[method.unit]}
                                                     onChange={(event) => set(method.unit, event.target.value)}
                                                     error={formErrors[method.unit]}
@@ -440,13 +375,13 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                     {methodFields.map((method) => (
                                         <fieldset
                                             key={method.key}
-                                            className="min-w-0 space-y-4 rounded-lg border border-muted/30 bg-white p-4"
+                                            className="min-w-0 space-y-4 rounded-3xl bg-white p-4"
                                         >
                                             <legend className="px-1 font-medium">{method.label}</legend>
-                                            <div className="grid gap-4 sm:grid-cols-2">
+                                            <div className="grid grid-cols-2 gap-3">
                                                 <Field
                                                     name={method.mix}
-                                                    label="Mix, en %"
+                                                    label="Ventas (%)"
                                                     inputMode="decimal"
                                                     value={data[method.mix]}
                                                     onChange={(event) => set(method.mix, event.target.value)}
@@ -454,22 +389,14 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                                 />
                                                 <Field
                                                     name={method.fee}
-                                                    label="Tasa actual, en %"
+                                                    label="Tasa actual (%)"
                                                     inputMode="decimal"
                                                     value={data[method.fee]}
                                                     onChange={(event) => set(method.fee, event.target.value)}
                                                     placeholder="4,19"
                                                     error={formErrors[method.fee]}
                                                 />
-                                                <Field
-                                                    name={method.financing}
-                                                    label="Costo financiero, en %"
-                                                    inputMode="decimal"
-                                                    value={data[method.financing]}
-                                                    onChange={(event) => set(method.financing, event.target.value)}
-                                                    hint="Dejalo vacío si no se cobra aparte."
-                                                    error={formErrors[method.financing]}
-                                                />
+
                                                 <Field
                                                     name={method.days}
                                                     label="Plazo, en días"
@@ -483,7 +410,7 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                                 />
                                                 <Select
                                                     name={method.unit}
-                                                    label="Unidad del plazo"
+                                                    label="Tipo de día"
                                                     value={data[method.unit]}
                                                     onChange={(event) => set(method.unit, event.target.value)}
                                                     error={formErrors[method.unit]}
@@ -492,13 +419,67 @@ export default function ProposalCreate({ plans, presets, initial, proposal_id: p
                                                     <option value="business">Días hábiles</option>
                                                 </Select>
                                             </div>
+                                            <details open={!!data[method.financing] || !!formErrors[method.financing]}>
+                                                <summary className="py-2 text-sm font-medium">
+                                                    Costo financiero adicional
+                                                </summary>
+                                                <Field
+                                                    name={method.financing}
+                                                    label="Costo financiero, en %"
+                                                    inputMode="decimal"
+                                                    value={data[method.financing]}
+                                                    onChange={(event) => set(method.financing, event.target.value)}
+                                                    hint="Dejalo vacío si no se cobra aparte."
+                                                    error={formErrors[method.financing]}
+                                                />
+                                            </details>
                                         </fieldset>
                                     ))}
                                 </div>
                             </>
                         )}
 
-                        <button type="submit" disabled={processing} className={primaryButton}>
+                        {(preview || previewing || previewError) && (
+                            <section aria-label="Ahorro calculado" aria-live="polite" className="space-y-3">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 className="text-lg font-semibold">Ahorro</h2>
+                                    {previewing && <span className="text-sm text-muted">Calculando…</span>}
+                                </div>
+                                {previewError && (
+                                    <p
+                                        role="alert"
+                                        className="rounded-lg border border-danger/40 bg-white px-4 py-3 text-sm text-danger"
+                                    >
+                                        {previewError}
+                                    </p>
+                                )}
+                                {preview ? (
+                                    <>
+                                        <div
+                                            className={`rounded-lg px-4 py-3 ${
+                                                preview.headline_kind === 'saving'
+                                                    ? 'bg-brand/10 text-ink'
+                                                    : preview.headline_kind === 'extra'
+                                                      ? 'border border-danger/40 bg-white text-danger'
+                                                      : 'border border-muted/30 bg-white text-ink'
+                                            }`}
+                                        >
+                                            <p className="text-sm font-medium">Ahorro por mes</p>
+                                            <p className="text-2xl font-semibold tabular-nums wrap-anywhere">
+                                                {preview.headline}
+                                            </p>
+                                            <p className="mt-1 text-sm">{preview.annual_label}</p>
+                                            <p className="text-sm">{preview.days_label}</p>
+                                        </div>
+                                        <ProposalTable
+                                            view={preview}
+                                            disclaimer="No incluye retenciones ni percepciones."
+                                        />
+                                    </>
+                                ) : null}
+                            </section>
+                        )}
+                        <button type="submit" disabled={processing} className={`${primaryButton} w-full`}>
                             {proposalId ? 'Guardar cambios' : 'Guardar borrador'}
                         </button>
                     </form>

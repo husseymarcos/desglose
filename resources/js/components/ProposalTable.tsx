@@ -2,7 +2,7 @@ import type { ProposalView } from '../types';
 
 function savingClass(label: string) {
     if (label.startsWith('+')) {
-        return 'text-saving';
+        return 'text-brand';
     }
     if (label.startsWith('-')) {
         return 'text-danger';

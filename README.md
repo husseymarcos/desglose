@@ -27,3 +27,4 @@ Queda en `http://localhost:8000`. Los mails no se mandan: salen en el log.
 - [AGENTS.md](AGENTS.md): por dónde empezar e invariantes
 - [GLOSSARY.md](GLOSSARY.md): vocabulario del dominio
 - [docs/BRAND.md](docs/BRAND.md): colores, ícono y tono
+- [DESIGN.md](DESIGN.md) y [galería local](http://localhost:8000/design-system) del sistema de diseño.
