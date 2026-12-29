@@ -111,7 +111,7 @@ export default function RatesEditor({ rates, onChange, errors }: Props) {
                             <button
                                 type="button"
                                 onClick={() => remove(index)}
-                                className="text-sm font-medium text-danger underline underline-offset-4"
+                                className="inline-flex min-h-11 items-center text-sm font-medium text-danger underline underline-offset-4"
                             >
                                 Quitar tasa {index + 1}
                             </button>

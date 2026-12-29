@@ -156,10 +156,11 @@ export function Select({ name, label, hint, error, children, compact, ...select 
                 type="button"
                 className="line-control flex items-center justify-between gap-2 text-left"
                 role="combobox"
+                aria-haspopup="listbox"
                 aria-controls={name + '-list'}
                 aria-expanded={open}
                 aria-activedescendant={open ? name + '-item-' + active : undefined}
-                aria-invalid={!!error}
+                aria-invalid={error ? true : undefined}
                 aria-describedby={describedBy || undefined}
                 disabled={select.disabled}
                 onClick={() => setActive(open ? null : index)}
