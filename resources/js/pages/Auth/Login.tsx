@@ -94,7 +94,13 @@ export default function Login() {
                 </>
             }
         >
-            <Form action="/login" method="post" resetOnError={['password']} className="flex flex-1 flex-col space-y-5">
+            <Form
+                action="/login"
+                method="post"
+                resetOnError={['password']}
+                onError={() => setPasswordLen(0)}
+                className="flex flex-1 flex-col space-y-5"
+            >
                 {({ errors, processing }) => (
                     <>
                         <Field
@@ -125,7 +131,7 @@ export default function Login() {
                             </Link>
                         </div>
 
-                        <button ref={submitRef} type="submit" disabled={processing} className="sr-only">
+                        <button ref={submitRef} type="submit" tabIndex={-1} disabled={processing} className="sr-only">
                             Ingresar
                         </button>
 

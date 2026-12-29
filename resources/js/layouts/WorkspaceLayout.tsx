@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { Status } from '../components/ui';
 import WorkspaceMark from '../components/WorkspaceMark';
@@ -27,6 +27,26 @@ export default function WorkspaceLayout({ title, children, action }: Props) {
             : []),
         { href: `${base}/profile`, label: 'Mi WhatsApp' },
     ];
+    const menuRef = useRef<HTMLDetailsElement>(null);
+    useEffect(() => {
+        function onPointerDown(e: PointerEvent) {
+            const el = menuRef.current;
+            if (el?.open && !el.contains(e.target as Node)) el.open = false;
+        }
+        function onKeyDown(e: KeyboardEvent) {
+            const el = menuRef.current;
+            if (e.key === 'Escape' && el?.open) {
+                el.open = false;
+                el.querySelector<HTMLElement>('summary')?.focus();
+            }
+        }
+        document.addEventListener('pointerdown', onPointerDown);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', onPointerDown);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, []);
 
     return (
         <>
@@ -46,10 +66,8 @@ export default function WorkspaceLayout({ title, children, action }: Props) {
                     </Link>
                     {action}
                     <details
+                        ref={menuRef}
                         className="relative"
-                        onKeyDown={(e) => {
-                            if (e.key === 'Escape') e.currentTarget.open = false;
-                        }}
                         onBlur={(e) => {
                             if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
                                 e.currentTarget.open = false;

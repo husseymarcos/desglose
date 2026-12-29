@@ -262,7 +262,7 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 3px;
 }
-.line-control[aria-invalid] {
+.line-control[aria-invalid='true'] {
     border-color: var(--color-danger);
 }
 .line-control:disabled {

@@ -80,7 +80,7 @@ export default function Presets({ presets }: Props) {
                                     <div className="mt-4 flex flex-wrap items-center gap-3">
                                         <Link
                                             href={`${base}/presets/${preset.id}/edit`}
-                                            className={`${textLink} text-sm`}
+                                            className={`${textLink} inline-flex min-h-11 items-center text-sm`}
                                         >
                                             Editar
                                         </Link>

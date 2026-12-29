@@ -65,7 +65,10 @@ export default function Plans({ plans }: Props) {
                                 <details className="mt-3">
                                     <summary className="py-2 font-medium">Administrar plan</summary>
                                     <div className="mt-4 flex flex-wrap items-center gap-3">
-                                        <Link href={`${base}/plans/${plan.id}/edit`} className={`${textLink} text-sm`}>
+                                        <Link
+                                            href={`${base}/plans/${plan.id}/edit`}
+                                            className={`${textLink} inline-flex min-h-11 items-center text-sm`}
+                                        >
                                             Editar
                                         </Link>
                                         <Link

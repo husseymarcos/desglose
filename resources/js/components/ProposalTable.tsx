@@ -78,10 +78,12 @@ export default function ProposalTable({ view, disclaimer }: { view: ProposalView
                                         Plan: {line.proposed_rate_label}
                                     </span>
                                 </th>
-                                <td className="px-4 py-3 text-right">{line.volume_label}</td>
-                                <td className="px-4 py-3 text-right">{line.current_label}</td>
-                                <td className="px-4 py-3 text-right">{line.proposed_label}</td>
-                                <td className={`px-4 py-3 text-right font-medium ${savingClass(line.savings_label)}`}>
+                                <td className="px-4 py-3 text-right whitespace-nowrap">{line.volume_label}</td>
+                                <td className="px-4 py-3 text-right whitespace-nowrap">{line.current_label}</td>
+                                <td className="px-4 py-3 text-right whitespace-nowrap">{line.proposed_label}</td>
+                                <td
+                                    className={`px-4 py-3 text-right font-medium whitespace-nowrap ${savingClass(line.savings_label)}`}
+                                >
                                     {line.savings_label}
                                 </td>
                             </tr>
@@ -93,8 +95,8 @@ export default function ProposalTable({ view, disclaimer }: { view: ProposalView
                                 <th scope="row" colSpan={2} className="px-4 py-2.5 text-left font-normal text-muted">
                                     {row.label}
                                 </th>
-                                <td className="px-4 py-2.5 text-right">{row.current}</td>
-                                <td className="px-4 py-2.5 text-right">{row.proposed}</td>
+                                <td className="px-4 py-2.5 text-right whitespace-nowrap">{row.current}</td>
+                                <td className="px-4 py-2.5 text-right whitespace-nowrap">{row.proposed}</td>
                                 <td aria-hidden="true" className="px-4 py-2.5" />
                             </tr>
                         ))}
@@ -102,9 +104,9 @@ export default function ProposalTable({ view, disclaimer }: { view: ProposalView
                             <th scope="row" colSpan={2} className="px-4 py-3 text-left">
                                 Total por mes
                             </th>
-                            <td className="px-4 py-3 text-right">{view.totals.total_current}</td>
-                            <td className="px-4 py-3 text-right">{view.totals.total_proposed}</td>
-                            <td className={`px-4 py-3 text-right ${savingClass(view.monthly_label)}`}>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">{view.totals.total_current}</td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">{view.totals.total_proposed}</td>
+                            <td className={`px-4 py-3 text-right whitespace-nowrap ${savingClass(view.monthly_label)}`}>
                                 {view.monthly_label}
                             </td>
                         </tr>
